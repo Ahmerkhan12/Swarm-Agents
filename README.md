@@ -1,23 +1,32 @@
 # Swarm Agents
 
-`$swarm-tasks` is a Codex skill for getting several agents to work on one task in parallel. The lead splits the work, assigns each file to one writer, integrates the results, and runs checks on the combined changes.
+Use `swarm-tasks` to split a task across parallel coding agents. The lead assigns file ownership, integrates the changes, runs tests, and reports what passed.
 
 ## Install
 
-Clone this repository and copy the [swarm-tasks](swarm-tasks/SKILL.md) folder into your Codex skills directory. With the default Codex location, the installed file is `~/.codex/skills/swarm-tasks/SKILL.md`.
+Open your project in your IDE and run this in its terminal with Node.js 22.20.0 or newer and Git installed.
 
-In PowerShell, run the following from a directory where you want to keep the clone.
+```sh
+npx skills add Ahmerkhan12/Swarm-Agents
+```
 
-```powershell
-git clone https://github.com/Ahmerkhan12/Swarm-Agents.git
-New-Item -ItemType Directory -Force -Path "$HOME/.codex/skills" | Out-Null
-Copy-Item -Recurse -Path ./Swarm-Agents/swarm-tasks -Destination "$HOME/.codex/skills/"
+If prompted, choose your coding agent and installation scope. For a project install targeting a specific agent, run one of these commands.
+
+```sh
+# Codex
+npx skills add Ahmerkhan12/Swarm-Agents --skill swarm-tasks -a codex -y
+
+# Cursor
+npx skills add Ahmerkhan12/Swarm-Agents --skill swarm-tasks -a cursor -y
+
+# Claude Code
+npx skills add Ahmerkhan12/Swarm-Agents --skill swarm-tasks -a claude-code -y
 ```
 
 ## Try it
 
-Start a new Codex session in your project and try this prompt.
+Open a fresh agent chat in the project. In Codex, start the prompt with `$swarm-tasks`. In other editors, select `swarm-tasks` from the agent's skills menu if available, or ask for it by name.
 
-> $swarm-tasks Add CSV export to the orders page. Agree on the columns first. Have one agent implement the serializer while another writes independent tests for commas, quotes, and empty fields. Connect the export button, run the tests, and verify a download through the UI.
+> Use swarm-tasks to add a CSV export to the orders page. Agree on the columns first. Have one agent implement the serializer while another writes tests for commas, quotes, and empty fields. Connect the export button, run the tests, and verify a download through the UI.
 
-Parallel execution requires a Codex session with subagents enabled. When delegation is unavailable, the lead completes the work directly and reports the limitation.
+Parallel work requires a coding agent that supports and permits subagents. If delegation is unavailable, the lead completes the task directly and reports the limitation.
