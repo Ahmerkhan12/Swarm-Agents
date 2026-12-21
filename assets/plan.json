@@ -1,8 +1,44 @@
 {
   "tasks": [
-    { "id": "serializer", "writes": ["src/export.ts"], "dependsOn": [] },
-    { "id": "ui", "writes": ["src/Orders.tsx"], "dependsOn": [] },
-    { "id": "tests", "writes": ["tests/export.test.ts"], "dependsOn": [] },
-    { "id": "verify", "writes": [], "dependsOn": ["serializer", "ui", "tests"] }
-  ]
+    {
+      "id": "plan",
+      "role": "planner",
+      "writes": []
+    },
+    {
+      "id": "review",
+      "role": "plan-reviewer",
+      "writes": []
+    },
+    {
+      "id": "serializer",
+      "role": "implementer",
+      "writes": [
+        "src/export.ts"
+      ]
+    },
+    {
+      "id": "ui",
+      "role": "implementer",
+      "writes": [
+        "src/Orders.tsx"
+      ]
+    },
+    {
+      "id": "test",
+      "role": "tester",
+      "writes": []
+    },
+    {
+      "id": "reverify",
+      "role": "verifier",
+      "writes": []
+    },
+    {
+      "id": "accept",
+      "role": "auditor",
+      "writes": []
+    }
+  ],
+  "results": {}
 }

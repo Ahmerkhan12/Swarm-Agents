@@ -1,9 +1,19 @@
-# Integration and testing
+# Three separate decisions
 
-1. Record the baseline for affected checks when practical. Match each requested behavior to a test or reproducible manual observation.
-2. Inspect the actual diff for missing files, accidental edits, and mismatched assumptions across boundaries. Integrate prerequisites before consumers.
-3. Run focused checks for changed components, then the relevant project checks against the combined state. Exercise the normal entry point. For CSV export, download a filtered result and parse it back to check columns, row count, embedded quotes and newlines.
-4. For failures, record the failing input and expected versus actual outcome. Assign one owner to the correction. Rerun the reproducer and affected integration checks after the fix.
-5. Report which checks passed, failed or could not run. Include the reason and impact for each gap. Keep unrelated baseline failures distinct from regressions.
+## Tester — does the candidate work?
 
-For research or document tasks, replace code checks with source verification, consistency checks across contributions, and a final read against the intended audience and deliverable.
+Start from the approved behavior. Record the candidate identifier, environment, exact command or manual steps, expected result and observation. Exercise the normal entry point, boundaries and relevant regressions. Include failure details and skipped checks. When checks need new files, use temporary fixtures or the approved test paths. Send product fixes to implementation.
+
+## Independent verifier — is the evidence reproducible?
+
+Start with the request and actual changes. Choose an independent probe before reading the tester's conclusions. Reproduce the highest-impact result from a clean state, then examine the test report and investigate disagreements. For an export, parse the downloaded file independently and compare its records to the filtered source. Record new evidence against the same candidate. Route invalid checks to testing and product defects to implementation.
+
+## Requirements auditor — did we deliver what was requested?
+
+Reconstruct the complete list from the original user messages, including later constraints. Compare it to the plan and inspect the actual deliverable. Use one row per requirement.
+
+| Requirement | Delivered behavior or location | Evidence on current candidate | Verdict |
+| --- | --- | --- | --- |
+| R1 Export only filtered orders | Orders screen, Export action | Download contains the two selected IDs and excludes the third | PASS |
+
+Mark a demonstrated mismatch FAIL and unavailable evidence BLOCKED. Approve only if every row passes. A missing requirement in the plan returns to planning. An implementation gap returns to implementation. A missing observation returns to the stage responsible for producing it. Repeat every downstream review before acceptance.

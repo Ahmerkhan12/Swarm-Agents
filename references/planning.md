@@ -1,16 +1,7 @@
-# Planning parallel work
+# Plan and independently review
 
-Start with the behavior the user can observe. For example, an export must open with one row per filtered order and preserve commas and line breaks. Agree on field order, encoding, and the entry point before splitting the work.
+The planner maps each user request to a stable ID, observable outcome and proposed check. Identify shared interfaces, existing edits, execution permissions and prerequisites. Give each implementation assignment exclusive paths. Reserve shared files for a single writer.
 
-| Situation | Start together | Wait for |
-| --- | --- | --- |
-| New endpoint | Contract review, fixture design, call-site inventory | Stable contract before implementation |
-| UI and API with agreed schema | UI with fixtures, backend, independent tests | Both components before end-to-end checks |
-| Intermittent failure | Reproduction, read-only log analysis, history review | Evidence before assigning a fix |
-| One shared file | One writer, independent reviewer with read-only access | Writer completion before final review |
+For example, for a filtered order export, specify which records count, column order and how quoted fields should round-trip. Separate serializer and UI work only once the interface is agreed. If one component needs the other's output first, keep those changes under one implementer or run a separate complete workflow for the dependent feature.
 
-## Plan format
-
-Each task has a unique string `id`, a `writes` array of project-relative paths and a `dependsOn` array of prerequisite IDs. Empty writes means read-only. Use forward slashes and list generated outputs as well as source files. A directory reserves its descendants. Use explicit paths instead of globs.
-
-The checker treats case differences as conflicts for portability. It permits a handoff between writers when one transitively depends on the other. A reported wave is the earliest possible start given the dependencies. Dispatch fewer tasks if slots or shared resources are limited.
+The plan reviewer first derives requirements from the original request. Compare them with the planner's list, inspect the workspace and challenge assumptions. Reject a plan that omits a constraint, cannot be tested, or gives different writers overlapping paths. Cite the plan version and precise reason for each requested change. The planner revises it and the reviewer checks the new version before anyone edits the product.

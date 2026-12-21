@@ -8,65 +8,66 @@ function normalizePath(value) {
   return value.toLowerCase();
 }
 
-function checkPlan({ tasks }) {
-  if (!Array.isArray(tasks) || !tasks.length) throw new Error("Expected a nonempty tasks array");
-  const byId = new Map();
-  for (const { id, writes, dependsOn } of tasks) {
-    if (typeof id !== "string" || !id.trim() || byId.has(id)) {
-      throw new Error(`Missing or duplicate task ID: ${id}`);
-    }
-    if (!Array.isArray(writes) || !Array.isArray(dependsOn)) {
-      throw new Error(`${id} needs writes and dependsOn arrays`);
-    }
-    byId.set(id, { id, paths: writes.map(normalizePath), dependsOn });
-  }
+const roles = ["planner", "plan-reviewer", "implementer", "tester", "verifier", "auditor"];
 
-  const completed = new Map();
-  const visiting = new Set();
-  function visit(id) {
-    if (completed.has(id)) return completed.get(id);
-    if (!byId.has(id)) throw new Error(`Unknown dependency: ${id}`);
-    if (visiting.has(id)) throw new Error(`Dependency cycle at ${id}`);
-    visiting.add(id);
-    const ancestors = new Set();
-    let wave = 1;
-    for (const dependency of byId.get(id).dependsOn) {
-      const previous = visit(dependency);
-      ancestors.add(dependency);
-      for (const ancestor of previous.ancestors) ancestors.add(ancestor);
-      wave = Math.max(wave, previous.wave + 1);
-    }
-    visiting.delete(id);
-    const result = { ancestors, wave };
-    completed.set(id, result);
-    return result;
+function checkPlan({ tasks, results }) {
+  if (!Array.isArray(tasks) || !results || typeof results !== "object" || Array.isArray(results)) {
+    throw new Error("Expected a tasks array and a results object");
   }
-
-  const owners = [];
-  for (const { id, paths } of byId.values()) {
-    const current = visit(id);
-    for (const path of paths) {
-      for (const owner of owners) {
-        if (owner.id === id || current.ancestors.has(owner.id) || visit(owner.id).ancestors.has(id)) continue;
+  const ids = new Set();
+  const writers = [];
+  for (const { id, role, writes } of tasks) {
+    if (typeof id !== "string" || !id.trim() || ids.has(id) || !roles.includes(role)) {
+      throw new Error(`Invalid task or duplicate ID: ${id}`);
+    }
+    ids.add(id);
+    if (!Array.isArray(writes) || (writes.length && !["implementer", "tester"].includes(role))) {
+      throw new Error(`Invalid write assignment for ${id}`);
+    }
+    for (const path of writes.map(normalizePath)) {
+      for (const owner of writers) {
+        if (owner.id === id) continue;
         if (path === owner.path || path.startsWith(owner.path + "/") || owner.path.startsWith(path + "/")) {
-          throw new Error(`Write conflict: ${owner.id} (${owner.path}) and ${id} (${path})`);
+          throw new Error(`Write conflict: ${owner.id} and ${id}`);
         }
       }
-      owners.push({ id, path });
+      writers.push({ id, path });
     }
   }
-  const waves = [];
-  for (const [id, { wave }] of completed) {
-    waves[wave - 1] ??= [];
-    waves[wave - 1].push(id);
+  for (const id of Object.keys(results)) {
+    if (!ids.has(id)) throw new Error(`Unknown result: ${id}`);
   }
-  return waves;
+
+  const agents = new Set();
+  const pending = [];
+  for (const role of roles) {
+    const group = tasks.filter(task => task.role === role);
+    if (!group.length || (role !== "implementer" && group.length !== 1)) {
+      throw new Error(`Invalid number of tasks for ${role}`);
+    }
+    const waiting = pending.length > 0;
+    for (const { id } of group) {
+      if (!Object.hasOwn(results, id)) {
+        if (!waiting) pending.push(id);
+        continue;
+      }
+      if (waiting) throw new Error(`${id} recorded before ${pending.join(", ")} passed`);
+      const { agent, status, evidence } = results[id];
+      if (typeof agent !== "string" || !agent.trim() || agents.has(agent.trim())) {
+        throw new Error(`${id} requires a distinct agent`);
+      }
+      agents.add(agent.trim());
+      if (typeof evidence !== "string" || !evidence.trim()) throw new Error(`Missing evidence for ${id}`);
+      if (status !== "PASS") throw new Error(`Stopped at ${id}: ${status} — ${evidence}`);
+    }
+  }
+  return pending.length ? "Next: " + pending.join(", ") : "All six stages passed";
 }
 
 try {
   if (!process.argv[2]) throw new Error("Usage: node check-plan.mjs plan.json");
-  const waves = checkPlan(JSON.parse(readFileSync(process.argv[2], "utf8").replace(/^\uFEFF/, "")));
-  waves.forEach((ids, index) => console.log(`Wave ${index + 1}: ${ids.join(", ")}`));
+  const plan = JSON.parse(readFileSync(process.argv[2], "utf8").replace(/^\uFEFF/, ""));
+  console.log(checkPlan(plan));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -1,6 +1,15 @@
 # Swarm Agents
 
-Use `swarm-tasks` to split a task across parallel coding agents. The lead assigns file ownership, integrates the changes, runs tests, and reports what passed.
+Six different agents take a request from planning to final acceptance. Independent implementation tasks can run in parallel after the plan passes review.
+
+| Stage | Agent | Required output |
+| --- | --- | --- |
+| 1 | Planner | Requirements, work assignments and acceptance checks |
+| 2 | Plan reviewer | Independent approval or corrections |
+| 3 | Implementer | Integrated candidate with an identifiable revision |
+| 4 | Tester | Test results and observed behavior |
+| 5 | Independent verifier | Reproduced results and an additional probe |
+| 6 | Requirements auditor | Evidence and verdict for each original requirement |
 
 ## Install
 
@@ -27,23 +36,18 @@ npx skills add Ahmerkhan12/Swarm-Agents --skill swarm-tasks -a claude-code -y
 
 Open a fresh agent chat in the project. In Codex, start the prompt with `$swarm-tasks`. In other editors, select `swarm-tasks` from the agent's skills menu if available, or ask for it by name.
 
-> Use swarm-tasks to add a CSV export to the orders page. Agree on the columns first. Have one agent implement the serializer while another writes tests for commas, quotes, and empty fields. Connect the export button, run the tests, and verify a download through the UI.
+> Use swarm-tasks to add a CSV export to the orders page. Export only filtered rows, preserve quoted text and verify the download in the browser.
 
-Parallel work requires a coding agent that supports and permits subagents. If delegation is unavailable, the lead completes the task directly and reports the limitation.
+The host must support independent subagents for the full workflow. Each stage waits for the preceding stage to pass. A correction invalidates later results. The final auditor checks the original request even if all tests passed.
 
-## Plan a swarm
+## Check a run
 
-The [skill](SKILL.md) uses guides for [planning](references/planning.md), [coordination](references/coordination.md), and [verification](references/verification.md). It includes a [sample plan](assets/plan.json) and a dependency-free [Node.js checker](scripts/check-plan.mjs).
-
-From the skill directory, try the sample.
+Copy the [example run](assets/plan.json) to a temporary location and follow the [record format](references/coordination.md). From the skill directory, try the initial state.
 
 ```sh
 node scripts/check-plan.mjs assets/plan.json
 ```
 
-```text
-Wave 1: serializer, ui, tests
-Wave 2: verify
-```
+The first result is `Next: plan`. After the planner and reviewer pass, the example unlocks both implementation assignments. The checker validates recorded order, agent separation, evidence presence and write conflicts. The host dispatches agents and evaluates their work.
 
-The checker flags conflicting write paths, missing prerequisites and dependency cycles. Your coding assistant handles dispatch and testing. The checker only reads the supplied plan.
+See the [planning guide](references/planning.md) and [verification guide](references/verification.md).

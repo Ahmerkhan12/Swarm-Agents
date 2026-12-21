@@ -1,14 +1,19 @@
-# Dispatch and recovery
+# Run record
 
-Give each worker the smallest context that lets it make decisions independently. Include the target behavior, existing constraints, allowed paths, shared interface, commands it may run, and expected evidence.
+Copy the sample outside the deliverable. Adapt the implementation paths and task IDs. Each task has a unique ID, a role, and an array of project-relative write paths. Reserve an entire directory by naming it without a trailing slash. Use forward slashes and explicit paths. The checker compares paths case-insensitively. Inspect symlinks and shared resources separately.
 
-> Implement CSV serialization in src/export.ts. Accept the agreed ordered columns. Preserve commas, quotes and multiline fields. Leave the UI and fixtures to their owners. Return changed paths, commands with outcomes, and unresolved decisions.
+The six roles have fixed ordering. Only the implementer role may have multiple tasks. Delete the second sample implementer for a single change. For multiple writers, agree on the interface and name one implementer to integrate changes after parallel work finishes. Give tests separate temporary output locations.
 
-Give the test author only the public contract and representative inputs. Ask for edge cases and expected outputs before showing the implementation.
+After each result add an entry under results keyed by task ID, for example:
 
-## When work overlaps
+```json
+"plan": {
+  "agent": "planner-17",
+  "status": "PASS",
+  "evidence": "Plan v1 maps R1 to the filtered export and R2 to a quoted-field round-trip test."
+}
+```
 
-- In a shared checkout, inspect the starting diff and preserve existing edits. Reserve dependency manifests and lockfiles for one writer. Give parallel test runs distinct ports, databases and output paths.
-- If a contract changes, pause affected assignments and send the revised contract to each consumer. Recheck completed work against it.
-- If an agent stalls, inspect its progress and resolve the concrete blocker. Confirm it has stopped before transferring ownership. Inspect partial changes before resuming.
-- If two findings disagree, reproduce the smallest disputed case. Use the result to decide which dependent work needs revision.
+Use PASS, FAIL or BLOCKED. Record the actual agent identity, plan version or candidate identifier, and evidence or blocker. A missing result is pending. The checker validates the record and prints eligible tasks. The coordinator must check that identities, artifacts and evidence are authentic and current.
+
+If a worker stalls, inspect progress and resolve the blocker. Confirm the old writer has stopped before transferring ownership. Reconcile partial changes. A changed contract goes back through planning and review. Clear downstream results even when the change appears small.

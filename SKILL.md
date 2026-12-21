@@ -1,22 +1,23 @@
 ---
 name: swarm-tasks
-description: Coordinate parallel coding agents for multi-part work, independent testing, integration, and verification. Use when asked to swarm, delegate, or complete independent tasks in parallel.
+description: Run a six-agent workflow for planning, independent plan review, parallel implementation, testing, independent reverification, and final acceptance against the original requirements. Use for swarm requests or work requiring separate agent reviews.
 ---
 
 # Swarm tasks
 
-The lead owns the user's full outcome. Use the host's native subagent tools within its permissions and available slots. If delegation is unavailable, work directly, report the limitation, and distinguish concurrent tool calls from independent agents.
+Act as coordinator. Retain the original request, subsequent clarifications and workspace rules verbatim. Dispatch six distinct agent identities in order, with fresh context for each reviewer. Use native delegation. Release finished agents between stages when slots are limited. Never assign two roles to the same identity. If independent delegation is unavailable, disclose the gap and keep affected stages unverified.
 
-## Plan
+## Dispatch in order
 
-Inspect workspace instructions, current edits, and test commands. Translate the request into observable acceptance criteria. Use [task decomposition](references/planning.md) to identify independent work and assign one owner per writable path. Keep a single tightly coupled change with one writer while a second agent designs tests or investigates dependencies.
+1. **Planner** reads the request and workspace. Return numbered requirements, acceptance checks, dependencies, proposed write paths and a plan version. Follow [planning](references/planning.md).
+2. **Plan reviewer** independently compares the plan to the original request and workspace. Check missing requirements, feasibility, overlap and testability. Return PASS for a specific plan version or list concrete corrections. Start implementation only after PASS.
+3. **Implementer** executes the approved plan. Split independent assignments across additional implementers in parallel when useful. Integrate all changes into one candidate and report the exact revision or snapshot, diff and known gaps. Follow [coordination](references/coordination.md).
+4. **Tester** derives cases from the request, exercises the integrated candidate, and records commands, expected and observed results. Include edge cases and regressions. Keep product edits with implementers.
+5. **Independent verifier** inspects the same candidate, reproduces important results independently and probes a missed failure mode. Return a separate verdict backed by observations.
+6. **Requirements auditor** reads the original request and clarifications first. Compare every requested outcome and constraint with the final deliverable and evidence. Require a per-requirement verdict before acceptance. Follow [verification](references/verification.md) for stages 4–6.
 
-For plans with several writers or dependencies, adapt [the sample plan](assets/plan.json) in a temporary directory. If Node is available, run `node "<skill-directory>/scripts/check-plan.mjs" "<plan-path>"` before dispatch. Resolve reported conflicts and cycles. The checker validates declared paths only. Review shared services, generated files and symlinks separately.
+## Control handoffs
 
-## Execute
+Use [the run template](assets/plan.json) in temporary storage. Give each worker only the context it needs. Record exact agent IDs and evidence after each stage. With Node available, run `node "<skill-directory>/scripts/check-plan.mjs" "<run-file>"` before dispatch. Dispatch only the reported next stage. Without Node apply the same rules manually.
 
-Follow [the dispatch guide](references/coordination.md). Launch ready assignments together. Keep dependent tasks queued until their inputs are verified. The lead handles a separate ready task while workers run. Track assignments and actual results through completion. Limit further delegation to the lead unless the user specifies otherwise.
-
-## Integrate
-
-Use [the verification guide](references/verification.md) to review changes, exercise the normal entry point, resolve failures and repeat affected checks. Report delivered outcomes, evidence, remaining gaps and any user decision required. Never infer a passing result from a worker's completion status.
+A stage passes only when all its assignments pass. On failure route the finding back to its owner. Clear that stage and all later results before resuming. Reapprove changed plans. Retest changed candidates. Preserve previous evidence separately. Stop on a concrete blocker when no authorized recovery remains. Report success only after final acceptance, including the tested revision, checks and any limitations.
