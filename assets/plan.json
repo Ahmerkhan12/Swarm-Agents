@@ -1,0 +1,8 @@
+{
+  "tasks": [
+    { "id": "serializer", "writes": ["src/export.ts"], "dependsOn": [] },
+    { "id": "ui", "writes": ["src/Orders.tsx"], "dependsOn": [] },
+    { "id": "tests", "writes": ["tests/export.test.ts"], "dependsOn": [] },
+    { "id": "verify", "writes": [], "dependsOn": ["serializer", "ui", "tests"] }
+  ]
+}

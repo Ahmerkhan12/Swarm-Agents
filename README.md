@@ -30,3 +30,20 @@ Open a fresh agent chat in the project. In Codex, start the prompt with `$swarm-
 > Use swarm-tasks to add a CSV export to the orders page. Agree on the columns first. Have one agent implement the serializer while another writes tests for commas, quotes, and empty fields. Connect the export button, run the tests, and verify a download through the UI.
 
 Parallel work requires a coding agent that supports and permits subagents. If delegation is unavailable, the lead completes the task directly and reports the limitation.
+
+## Plan a swarm
+
+The [skill](SKILL.md) uses guides for [planning](references/planning.md), [coordination](references/coordination.md), and [verification](references/verification.md). It includes a [sample plan](assets/plan.json) and a dependency-free [Node.js checker](scripts/check-plan.mjs).
+
+From the skill directory, try the sample.
+
+```sh
+node scripts/check-plan.mjs assets/plan.json
+```
+
+```text
+Wave 1: serializer, ui, tests
+Wave 2: verify
+```
+
+The checker flags conflicting write paths, missing prerequisites and dependency cycles. Your coding assistant handles dispatch and testing. The checker only reads the supplied plan.
