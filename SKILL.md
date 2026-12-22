@@ -7,6 +7,8 @@ description: Run a six-agent workflow for planning, independent plan review, par
 
 Act as coordinator. Retain the original request, subsequent clarifications and workspace rules verbatim. Dispatch six distinct agent identities in order, with fresh context for each reviewer. Use native delegation. Release finished agents between stages when slots are limited. Never assign two roles to the same identity. If independent delegation is unavailable, disclose the gap and keep affected stages unverified.
 
+For multi-service projects, required CI checks or change approvals, use the [enterprise workflow](references/enterprise.md) and [enterprise template](assets/enterprise.json) in place of the standard template. Discover local policies before assigning work. Separate implementation acceptance from production authorization.
+
 ## Dispatch in order
 
 1. **Planner** reads the request and workspace. Return numbered requirements, acceptance checks, dependencies, proposed write paths and a plan version. Follow [planning](references/planning.md).

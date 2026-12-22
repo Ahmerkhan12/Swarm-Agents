@@ -57,3 +57,17 @@ See the [planning guide](references/planning.md) and [verification guide](refere
 - Independent assignments and write ownership follow [OpenAI’s subagent guidance](https://developers.openai.com/codex/subagents/).
 - The team size and recovery rules draw on [Anthropic’s multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) and [Claude Code team coordination](https://code.claude.com/docs/en/agent-teams).
 - Resumable records and user-flow checks adapt the practices in [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents).
+
+## Enterprise projects
+
+Use the [enterprise template](assets/enterprise.json) for a monorepo or coordinated changes across repositories. Configure component owners, write boundaries, required test suites, cross-service checks and external sign-offs using the [enterprise guide](references/enterprise.md).
+
+```sh
+# Show the next eligible tasks
+node scripts/check-plan.mjs assets/enterprise.json
+
+# Require a complete version 3 record in CI
+node scripts/check-plan.mjs run.json --require-enterprise
+```
+
+Use `--require-complete` for completion checks with any supported record version. The checker validates recorded evidence. Your CI and approval systems remain responsible for authenticating results and authorizing releases.

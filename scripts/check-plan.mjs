@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
 
+import {
+  validateScope, validateSnapshot, validateEnterpriseResult, validateApprovals
+} from "./enterprise.mjs";
+
 function normalizePath(value) {
   if (typeof value !== "string" || !value.trim() || /[\\:*?\[\]]/.test(value)
       || value.split("/").some(part => !part || part === "." || part === "..")) {
@@ -58,8 +62,8 @@ function validateEvidence(run, task, result) {
 
 function checkPlan(run) {
   const { tasks, results, version = 1, requirements } = run;
-  if (![1, 2].includes(version)) throw new Error("Unsupported run version");
-  if (version === 2) {
+  if (![1, 2, 3].includes(version)) throw new Error("Unsupported run version");
+  if (version >= 2) {
     if (!hasText(run.planVersion) || !requirements || typeof requirements !== "object"
         || Array.isArray(requirements) || !Object.keys(requirements).length
         || Object.entries(requirements).some(([key, value]) => !hasText(key) || !hasText(value))) {
@@ -93,6 +97,7 @@ function checkPlan(run) {
     if (!ids.has(id)) throw new Error(`Unknown result: ${id}`);
   }
 
+  if (version === 3) validateScope(run, normalizePath);
   const dependencies = dependenciesFor(tasks);
   const agents = new Set();
   const pending = [];
@@ -118,19 +123,32 @@ function checkPlan(run) {
       agents.add(agent.trim());
       if (typeof evidence !== "string" || !evidence.trim()) throw new Error(`Missing evidence for ${id}`);
       if (status !== "PASS") throw new Error(`Stopped at ${id}: ${status} — ${evidence}`);
-      if (version === 2) validateEvidence(run, task, results[id]);
+      if (version >= 2) validateEvidence(run, task, results[id]);
+      if (version === 3) validateEnterpriseResult(run, role, results[id]);
     }
-    if (version === 2 && role === "implementer" && !pending.length && !hasText(run.candidate)) {
+    if (version >= 2 && role === "implementer" && !pending.length && !hasText(run.candidate)) {
       throw new Error("Record the integrated candidate before testing");
     }
+    if (version === 3 && role === "implementer" && !pending.length) validateSnapshot(run);
   }
-  return pending.length ? "Next: " + pending.join(", ") : "All six stages passed";
+  if (version === 3 && !pending.length) validateApprovals(run);
+  return pending;
 }
 
 try {
-  if (!process.argv[2]) throw new Error("Usage: node check-plan.mjs plan.json");
-  const plan = JSON.parse(readFileSync(process.argv[2], "utf8").replace(/^\uFEFF/, ""));
-  console.log(checkPlan(plan));
+  const [, , file, mode, ...extra] = process.argv;
+  if (!file || (mode !== undefined && !["--require-complete", "--require-enterprise"].includes(mode)) || extra.length) {
+    throw new Error("Usage: node check-plan.mjs plan.json [--require-complete|--require-enterprise]");
+  }
+  const plan = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+  if (mode === "--require-enterprise" && plan.version !== 3) {
+    throw new Error("Enterprise checks require a version 3 run");
+  }
+  const pending = checkPlan(plan);
+  if (pending.length && mode) {
+    throw new Error("Incomplete run. Next: " + pending.join(", "));
+  }
+  console.log(pending.length ? "Next: " + pending.join(", ") : "All six stages passed");
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

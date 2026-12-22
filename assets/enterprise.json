@@ -1,0 +1,78 @@
+{
+  "version": 3,
+  "planVersion": "orders-v1",
+  "candidate": null,
+  "requirements": {
+    "R1": "Order status appears in the customer portal",
+    "R2": "Existing clients can still read orders"
+  },
+  "components": {
+    "orders": {
+      "owner": "Orders team",
+      "root": "services/orders",
+      "revision": null,
+      "checks": [
+        "unit",
+        "backward-compatibility"
+      ]
+    },
+    "portal": {
+      "owner": "Web team",
+      "root": "apps/portal",
+      "revision": null,
+      "checks": [
+        "build",
+        "browser-flow"
+      ]
+    }
+  },
+  "integrationChecks": [
+    "portal-orders-contract"
+  ],
+  "requiredApprovals": [
+    "change-review"
+  ],
+  "approvals": {},
+  "tasks": [
+    {
+      "id": "plan",
+      "role": "planner",
+      "writes": []
+    },
+    {
+      "id": "review",
+      "role": "plan-reviewer",
+      "writes": []
+    },
+    {
+      "id": "api",
+      "role": "implementer",
+      "writes": [
+        "services/orders/src"
+      ]
+    },
+    {
+      "id": "web",
+      "role": "implementer",
+      "writes": [
+        "apps/portal/src"
+      ]
+    },
+    {
+      "id": "test",
+      "role": "tester",
+      "writes": []
+    },
+    {
+      "id": "verify",
+      "role": "verifier",
+      "writes": []
+    },
+    {
+      "id": "audit",
+      "role": "auditor",
+      "writes": []
+    }
+  ],
+  "results": {}
+}
