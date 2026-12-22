@@ -1,3 +1,7 @@
+export function identityKey(value) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
 function requireText(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(`Missing ${field}`);
 }
@@ -81,7 +85,8 @@ export function validateApprovals(run) {
     }
     requirePass(approval, name);
     requireText(approval.reviewer, `reviewer for ${name}`);
-    if (Object.values(run.results).some(result => result.agent.trim() === approval.reviewer.trim())) {
+    const reviewerKey = identityKey(approval.reviewer);
+    if (Object.values(run.results).some(result => identityKey(result.agent) === reviewerKey)) {
       throw new Error(`External reviewer required for ${name}`);
     }
   }

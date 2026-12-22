@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import {
-  validateScope, validateSnapshot, validateEnterpriseResult, validateApprovals
+  identityKey, validateScope, validateSnapshot, validateEnterpriseResult, validateApprovals
 } from "./enterprise.mjs";
 
 function normalizePath(value) {
@@ -117,10 +117,11 @@ function checkPlan(run) {
       if (waiting) throw new Error(`${id} recorded before ${pending.join(", ")} passed`);
       if (unmet.length) throw new Error(`${id} requires ${unmet.join(", ")}`);
       const { agent, status, evidence } = results[id];
-      if (typeof agent !== "string" || !agent.trim() || agents.has(agent.trim())) {
+      const key = identityKey(agent);
+      if (!key || agents.has(key)) {
         throw new Error(`${id} requires a distinct agent`);
       }
-      agents.add(agent.trim());
+      agents.add(key);
       if (typeof evidence !== "string" || !evidence.trim()) throw new Error(`Missing evidence for ${id}`);
       if (status !== "PASS") throw new Error(`Stopped at ${id}: ${status} — ${evidence}`);
       if (version >= 2) validateEvidence(run, task, results[id]);
