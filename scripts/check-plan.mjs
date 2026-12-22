@@ -10,7 +10,62 @@ function normalizePath(value) {
 
 const roles = ["planner", "plan-reviewer", "implementer", "tester", "verifier", "auditor"];
 
-function checkPlan({ tasks, results }) {
+function hasText(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function dependenciesFor(tasks) {
+  const dependencies = new Map();
+  const implementations = new Set(tasks.filter(t => t.role === "implementer").map(t => t.id));
+  for (const { id, role, dependsOn = [] } of tasks) {
+    if (!Array.isArray(dependsOn) || dependsOn.some(parent =>
+      role !== "implementer" || !implementations.has(parent))) {
+      throw new Error(`Invalid implementation dependency for ${id}`);
+    }
+    dependencies.set(id, dependsOn);
+  }
+  const visiting = new Set();
+  const done = new Set();
+  function visit(id) {
+    if (done.has(id)) return;
+    if (visiting.has(id)) throw new Error(`Dependency cycle at ${id}`);
+    visiting.add(id);
+    for (const parent of dependencies.get(id)) visit(parent);
+    visiting.delete(id);
+    done.add(id);
+  }
+  for (const id of implementations) visit(id);
+  return dependencies;
+}
+
+function validateEvidence(run, task, result) {
+  const { role, id } = task;
+  if (result.planVersion !== run.planVersion) throw new Error(`Stale plan for ${id}`);
+  if (["tester", "verifier", "auditor"].includes(role)) {
+    if (!hasText(run.candidate) || result.candidate !== run.candidate) {
+      throw new Error(`Missing or stale candidate for ${id}`);
+    }
+  }
+  if (role === "auditor") {
+    for (const key of Object.keys(run.requirements)) {
+      const row = result.coverage?.[key];
+      if (row?.status !== "PASS" || !hasText(row.evidence)) {
+        throw new Error(`Missing passing evidence for ${key}`);
+      }
+    }
+  }
+}
+
+function checkPlan(run) {
+  const { tasks, results, version = 1, requirements } = run;
+  if (![1, 2].includes(version)) throw new Error("Unsupported run version");
+  if (version === 2) {
+    if (!hasText(run.planVersion) || !requirements || typeof requirements !== "object"
+        || Array.isArray(requirements) || !Object.keys(requirements).length
+        || Object.entries(requirements).some(([key, value]) => !hasText(key) || !hasText(value))) {
+      throw new Error("Provide a plan version and numbered requirements");
+    }
+  }
   if (!Array.isArray(tasks) || !results || typeof results !== "object" || Array.isArray(results)) {
     throw new Error("Expected a tasks array and a results object");
   }
@@ -38,6 +93,7 @@ function checkPlan({ tasks, results }) {
     if (!ids.has(id)) throw new Error(`Unknown result: ${id}`);
   }
 
+  const dependencies = dependenciesFor(tasks);
   const agents = new Set();
   const pending = [];
   for (const role of roles) {
@@ -46,12 +102,15 @@ function checkPlan({ tasks, results }) {
       throw new Error(`Invalid number of tasks for ${role}`);
     }
     const waiting = pending.length > 0;
-    for (const { id } of group) {
+    for (const task of group) {
+      const { id } = task;
+      const unmet = dependencies.get(id).filter(parent => results[parent]?.status !== "PASS");
       if (!Object.hasOwn(results, id)) {
-        if (!waiting) pending.push(id);
+        if (!waiting && !unmet.length) pending.push(id);
         continue;
       }
       if (waiting) throw new Error(`${id} recorded before ${pending.join(", ")} passed`);
+      if (unmet.length) throw new Error(`${id} requires ${unmet.join(", ")}`);
       const { agent, status, evidence } = results[id];
       if (typeof agent !== "string" || !agent.trim() || agents.has(agent.trim())) {
         throw new Error(`${id} requires a distinct agent`);
@@ -59,6 +118,10 @@ function checkPlan({ tasks, results }) {
       agents.add(agent.trim());
       if (typeof evidence !== "string" || !evidence.trim()) throw new Error(`Missing evidence for ${id}`);
       if (status !== "PASS") throw new Error(`Stopped at ${id}: ${status} — ${evidence}`);
+      if (version === 2) validateEvidence(run, task, results[id]);
+    }
+    if (version === 2 && role === "implementer" && !pending.length && !hasText(run.candidate)) {
+      throw new Error("Record the integrated candidate before testing");
     }
   }
   return pending.length ? "Next: " + pending.join(", ") : "All six stages passed";

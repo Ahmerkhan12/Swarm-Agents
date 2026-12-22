@@ -1,4 +1,11 @@
 {
+  "version": 2,
+  "planVersion": "v1",
+  "candidate": null,
+  "requirements": {
+    "R1": "Export only the filtered orders",
+    "R2": "Preserve commas and quotes in CSV fields"
+  },
   "tasks": [
     {
       "id": "plan",
@@ -22,6 +29,17 @@
       "role": "implementer",
       "writes": [
         "src/Orders.tsx"
+      ]
+    },
+    {
+      "id": "connect",
+      "role": "implementer",
+      "writes": [
+        "src/download.ts"
+      ],
+      "dependsOn": [
+        "serializer",
+        "ui"
       ]
     },
     {

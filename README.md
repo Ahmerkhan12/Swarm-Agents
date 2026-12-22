@@ -48,6 +48,12 @@ Copy the [example run](assets/plan.json) to a temporary location and follow the 
 node scripts/check-plan.mjs assets/plan.json
 ```
 
-The first result is `Next: plan`. After the planner and reviewer pass, the example unlocks both implementation assignments. The checker validates recorded order, agent separation, evidence presence and write conflicts. The host dispatches agents and evaluates their work.
+The first result is `Next: plan`. After the planner and reviewer pass, the example unlocks two independent implementation assignments. The integration task waits for both. The checker validates recorded order, agent separation, evidence presence write conflicts, prerequisites, matching candidate IDs and evidence for each requirement. Unversioned records retain the original checks. Use the version 2 template for the stronger checks. The host dispatches agents and evaluates their work.
 
 See the [planning guide](references/planning.md) and [verification guide](references/verification.md).
+
+## Design references
+
+- Independent assignments and write ownership follow [OpenAI’s subagent guidance](https://developers.openai.com/codex/subagents/).
+- The team size and recovery rules draw on [Anthropic’s multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) and [Claude Code team coordination](https://code.claude.com/docs/en/agent-teams).
+- Resumable records and user-flow checks adapt the practices in [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents).

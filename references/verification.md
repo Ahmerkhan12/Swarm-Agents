@@ -17,3 +17,5 @@ Reconstruct the complete list from the original user messages, including later c
 | R1 Export only filtered orders | Orders screen, Export action | Download contains the two selected IDs and excludes the third | PASS |
 
 Mark a demonstrated mismatch FAIL and unavailable evidence BLOCKED. Approve only if every row passes. A missing requirement in the plan returns to planning. An implementation gap returns to implementation. A missing observation returns to the stage responsible for producing it. Repeat every downstream review before acceptance.
+
+For user-facing changes, exercise a complete user journey through the normal interface. Record the starting state, action and observable result. When a required journey cannot be exercised, mark it BLOCKED. For non-code deliverables, check the finished artifact against its audience, requested format and source material.
